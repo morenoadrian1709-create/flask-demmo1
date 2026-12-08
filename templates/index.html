@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Monitor de Servicios y Estado</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Encabezado -->
+        <header class="top-header">
+            <div>
+                <h1>⚡ Status Dashboard</h1>
+                <p>Monitoreo en tiempo real de infraestructura y servicios web</p>
+            </div>
+            <div class="status-indicator-global">
+                <span class="pulse"></span> Todos los sistemas operando
+            </div>
+        </header>
+
+        <!-- Tarjetas de Métricas (KPIs) -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <h3>Total Servicios</h3>
+                <p class="kpi-number">{{ total }}</p>
+            </div>
+            <div class="kpi-card op">
+                <h3>Operativos</h3>
+                <p class="kpi-number">{{ operativos }}</p>
+            </div>
+            <div class="kpi-card deg">
+                <h3>Degradados</h3>
+                <p class="kpi-number">{{ degradados }}</p>
+            </div>
+            <div class="kpi-card down">
+                <h3>Caídos</h3>
+                <p class="kpi-number">{{ caidos }}</p>
+            </div>
+        </div>
+
+        <!-- Formulario para Registrar Servicio -->
+        <section class="card-section">
+            <h2>Registrar Nuevo Servicio</h2>
+            <form action="/" method="POST" class="monitor-form">
+                <input type="text" name="nombre" placeholder="Nombre (ej. API de Pagos)" required autocomplete="off">
+                <input type="text" name="url_endpoint" placeholder="Endpoint o IP (ej. api.sistema.com/v1)" required autocomplete="off">
+                <input type="text" name="latencia" placeholder="Latencia (ej. 35ms)" required autocomplete="off">
+                <select name="estado">
+                    <option value="Operativo">Operativo</option>
+                    <option value="Degradado">Degradado</option>
+                    <option value="Caído">Caído</option>
+                </select>
+                <button type="submit" class="btn-submit">+ Añadir Monitor</button>
+            </form>
+        </section>
+
+        <!-- Listado de Servicios Monitoreados -->
+        <section class="card-section">
+            <h2>Estado de la Infraestructura</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Servicio</th>
+                            <th>Endpoint / URL</th>
+                            <th>Latencia</th>
+                            <th>Estado Actual</th>
+                            <th>Última Revisión</th>
+                            <th>Cambiar Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in servicios %}
+                        <tr>
+                            <td><strong>{{ s.nombre }}</strong></td>
+                            <td><code>{{ s.url_endpoint }}</code></td>
+                            <td>{{ s.latencia }}</td>
+                            <td>
+                                <span class="badge badge-{{ s.estado | lower | replace('í', 'i') }}">
+                                    ● {{ s.estado }}
+                                </span>
+                            </td>
+                            <td><small>{{ s.ultima_revision }}</small></td>
+                            <td>
+                                <div class="quick-actions">
+                                    <a href="{{ url_for('cambiar_estado', id=s.id, nuevo_estado='operativo') }}" class="q-btn op" title="Marcar Operativo">OK</a>
+                                    <a href="{{ url_for('cambiar_estado', id=s.id, nuevo_estado='degradado') }}" class="q-btn deg" title="Marcar Degradado">DEG</a>
+                                    <a href="{{ url_for('cambiar_estado', id=s.id, nuevo_estado='caido') }}" class="q-btn down" title="Marcar Caído">DOWN</a>
+                                </div>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('eliminar', id=s.id) }}" class="btn-delete" title="Eliminar monitor">✕</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="empty-text">No hay servicios registrados en este momento.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
